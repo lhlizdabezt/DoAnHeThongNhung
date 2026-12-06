@@ -4,7 +4,6 @@
   <a href="https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest"><img src="https://img.shields.io/github/v/release/lhlizdabezt/DoAnHeThongNhung?style=for-the-badge&logo=github&label=Release" alt="Latest release for DoAnHeThongNhung" /></a>
   <a href="https://github.com/lhlizdabezt/DoAnHeThongNhung/tags"><img src="https://img.shields.io/github/v/tag/lhlizdabezt/DoAnHeThongNhung?style=for-the-badge&logo=git&label=Tag" alt="Latest tag for DoAnHeThongNhung" /></a>
   <img src="https://img.shields.io/badge/Language-US%20English-2563eb?style=for-the-badge" alt="US English README" />
-  <img src="https://img.shields.io/badge/Review-HR%20and%20Engineering%20Ready-0f766e?style=for-the-badge" alt="HR and engineering ready" />
 </p>
 
 <p align="center">
@@ -15,11 +14,11 @@
   <img src="assets/soc-ethernet-flow.gif" alt="Animated line-free flow showing PC client, TCP port, HPS Linux, FPGA bridge and HEX display" width="100%" />
 </p>
 
-## Executive Summary
+## Project Overview
 
 `DoAnHeThongNhung` is an embedded systems course project for the Intel DE10-Standard Cyclone V SoC board. The system accepts short text payloads from a PC or Android client over TCP/Ethernet, runs a lightweight server on the HPS Linux side, writes validated data through memory-mapped PIO registers, and displays the result on FPGA-driven seven-segment displays `HEX0` through `HEX5`.
 
-This repository is presented as portfolio evidence for networked embedded systems, FPGA/SoC integration, Linux-side board control, TCP/IP command paths, and hardware/software debugging discipline. It is written for HR screening, engineering review, seminar review, and faculty-style technical inspection.
+The five-person team built and demonstrated the system on a local network. The repository includes the VHDL and Linux-side source, board photographs, PC and Android client evidence, the original course report, and an English presentation.
 
 ## Project Snapshot
 
@@ -39,9 +38,9 @@ This repository is presented as portfolio evidence for networked embedded system
 | Version history | [Tags](https://github.com/lhlizdabezt/DoAnHeThongNhung/tags) |
 | Owner profile | [Luong Hai Long](https://github.com/lhlizdabezt) |
 
-## What This Project Proves
+## Implementation Evidence
 
-| Evidence area | Repository evidence | Reviewer value |
+| Subsystem | Repository evidence | What to check |
 |---|---|---|
 | FPGA/SoC integration | `DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd`, Quartus/Qsys files and Platform Designer screenshots | Shows that the HPS, FPGA fabric and exported PIO signals are tied together in a real board project |
 | Linux-side board control | `DoAn/s1.cpp`, `DoAn/s2.cpp`, `DoAn/s3.cpp` wrappers for the board TCP server flow | Shows command deployment to the board-side Linux environment |
@@ -101,9 +100,9 @@ The payload is normalized to a maximum of six characters. Supported display char
 | `17_TH_HTN_22DTV_CLC_presentation.pdf` | Regenerated US English presentation artifact for seminar or defense review |
 | `SoC_Ethernet_Integration_Blueprint.pptx` | PowerPoint blueprint artifact for the system presentation |
 
-## How To Review the Project
+## Review the Design
 
-1. Read the [Executive Summary](#executive-summary) and [Project Snapshot](#project-snapshot) to understand scope.
+1. Read the [project overview](#project-overview) and [project snapshot](#project-snapshot) for the architecture and scope.
 2. Inspect `assets/soc-ethernet-flow.gif` and the evidence photos under `assets/` for visible board/client proof.
 3. Open `DoAn/pc_hex_tcp_pink_gui.py` to review the PC client, timeout behavior and request/response handling.
 4. Open `DoAn/s1.cpp` to review the server logic, payload normalization and PIO address writes.
@@ -113,7 +112,7 @@ The payload is normalized to a maximum of six characters. Supported display char
 8. Review the release page and tags to confirm the repository has stable public snapshots.
 9. Use the FAQ and boundaries below to separate proven prototype behavior from production features not claimed here.
 
-## How To Run the PC Client
+## Run the PC Client
 
 The PC client is intended for a LAN where the DE10-Standard board is already booted, connected by Ethernet and running the board-side TCP server.
 
@@ -143,40 +142,28 @@ The repository stores the board-side command wrappers under `DoAn/` because the 
 
 The server listens on `0.0.0.0:5000`, decodes incoming UTF-8 payloads, normalizes unsupported characters to blanks, limits output to six characters, writes six PIO registers with `devmem`, and returns either `OK:<payload>` or `ERR:<reason>`.
 
-## Visual Evidence
+## Hardware and Client Evidence
 
-| Visual | Purpose |
-|---|---|
-| `assets/soc-ethernet-hero.svg` | Line-free English SVG banner for GitHub README rendering |
-| `assets/soc-ethernet-flow.gif` | Line-free animated GIF showing the staged command path |
-| `assets/Python.png` | PC GUI evidence image |
-| `assets/Android.jpg` | Android client evidence image |
-| `assets/platform_designer.png` | Platform Designer evidence image |
-| `assets/board_connections.jpg` | Board connection evidence image |
-| `assets/de10_standard.jpg` | DE10-Standard board reference image |
+| DE10-Standard board | PC client |
+| --- | --- |
+| ![DE10-Standard board and seven-segment display](assets/20260420_155346.jpg) | ![Tkinter client for sending text to HPS Linux](assets/Python.png) |
+| Physical board during the project demonstration. | The GUI accepts the target IP address, TCP port, and display text. |
 
-Visual assets are intentionally self-hosted in this repository. SVG text is ASCII-safe English, and the current GIF avoids moving connector lines, dotted lines, dashed lines and decorative paths behind text.
+| Android client | FPGA peripheral configuration |
+| --- | --- |
+| ![Android client sending a text payload to the DE10-Standard](assets/Android.jpg) | ![Quartus Platform Designer view of the FPGA peripheral interfaces](assets/platform_designer.png) |
+| A second client uses the same board-side TCP service. | The PIO connections define the register path from the HPS to the FPGA fabric. |
 
 ## Scope and Boundaries
 
-This is a team coursework prototype and portfolio evidence artifact. The repository does not claim production deployment, internet-facing access, NAT traversal, production security hardening, a custom kernel driver, real-time safety certification or commercial readiness.
+The service was built for a trusted LAN and writes the PIO registers directly with `devmem` under HPS Linux. The hardware demo checks the normalized text on the six onboard displays. The [board-project guide](DoAn/de10_hex_text_ssh_project/README.md) documents the address map and board bring-up procedure.
 
-The system is best understood as a LAN-based embedded-system control demonstration: socket input from a client, Linux-side payload handling on the HPS, memory-mapped writes over the lightweight HPS-to-FPGA bridge, and visible output on FPGA-driven seven-segment displays.
+## Reports and Releases
 
-## Role and Portfolio Context
-
-Luong Hai Long maintains this public GitHub packaging as evidence of embedded systems, network communications and FPGA/SoC integration work. The technical emphasis is reviewer-facing and evidence-first: hardware platform, address map, source files, visual proof, release snapshots and explicit prototype limits.
-
-## Release, Tags and Topics
-
-| Item | Link |
-|---|---|
-| Latest release | [github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest) |
-| Version tags | [github.com/lhlizdabezt/DoAnHeThongNhung/tags](https://github.com/lhlizdabezt/DoAnHeThongNhung/tags) |
-| Repository homepage | [Latest release page](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest) |
-| Owner profile | [github.com/lhlizdabezt](https://github.com/lhlizdabezt) |
-
-Recommended topics for this repository include `embedded-systems`, `fpga`, `soc`, `cyclone-v`, `de10-standard`, `tcp-ip`, `ethernet`, `linux`, `vhdl`, `quartus`, `platform-designer`, `hps-fpga-bridge`, `pio`, `seven-segment-display`, `python`, `tkinter`, `electronics`, `telecommunications` and `hcmus`.
+- [English report review guide](REPORT_REVIEW_GUIDE.md)
+- [Original course report](17_TH_HTN_22DTV_CLC.pdf)
+- [English presentation](17_TH_HTN_22DTV_CLC_presentation.pdf)
+- [Latest source archive and release notes](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest)
 
 ## Contact and Professional Links
 
@@ -195,9 +182,9 @@ Recommended topics for this repository include `embedded-systems`, `fpga`, `soc`
 
 ## FAQ
 
-### Is this a production embedded product?
+### Where can I see the six PIO connections?
 
-No. It is a LAN-based academic prototype and portfolio artifact. The value is in the HPS-to-FPGA integration, TCP/IP command path, address-map reasoning and visible board output.
+Review [the VHDL top level](DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd) and the [Platform Designer screenshot](assets/platform_designer.png).
 
 ### Why use TCP instead of a direct serial-only workflow?
 
@@ -218,11 +205,3 @@ Confirm the HPS Linux IP address, confirm the TCP server is listening on port `5
 ### Why are there report and presentation files?
 
 They preserve the original coursework evidence and make the repository easier to audit in seminar, faculty and portfolio contexts. The original report PDF is preserved as submitted evidence, while `REPORT_REVIEW_GUIDE.md` and the regenerated presentation PDF provide the US English reviewer path.
-
-## Writing and Review Standard
-
-This README follows an evidence-first professional style: concrete technical nouns, defensible claims, visible source paths, bounded prototype language, release-backed assets and no inflated claims beyond what the repository can support.
-
-The nested DE10-Standard project guide follows the same standard. It separates project-specific evidence from preserved reference-board material so reviewers can inspect the actual six-HEX PIO path without confusing it with generic Terasic boilerplate.
-
-The original Vietnamese course report remains in the repository as source evidence. Current public-facing Markdown, Typst source, SVG text and the regenerated presentation PDF are maintained in US English for reviewer readability.
