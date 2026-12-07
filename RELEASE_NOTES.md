@@ -1,3 +1,9 @@
+# v1.0.10 - Ethernet Command-Path Animation
+
+The command-path animation uses five frames. The active stage changes its background color while the card borders and labels stay in place. The stage captions describe TCP receipt, text normalization, the six PIO writes, and the seven-segment display.
+
+The release includes the updated GIF and source, the course report, the English presentation, and the editable slide blueprint.
+
 # v1.0.8 - English Documentation and Visual QA
 
 ## Scope

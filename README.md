@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <img src="assets/soc-ethernet-hero.svg" alt="Line-free SoC Ethernet portfolio banner" width="100%" />
+  <img src="assets/soc-ethernet-hero.svg" alt="SoC Ethernet Controller built on the DE10-Standard" width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/soc-ethernet-flow.gif" alt="Animated line-free flow showing PC client, TCP port, HPS Linux, FPGA bridge and HEX display" width="100%" />
+  <img src="assets/soc-ethernet-flow.gif" alt="The active card changes color as a payload goes from the PC or Android client through TCP, HPS Linux, and the FPGA bridge to six seven-segment displays" width="100%" />
 </p>
 
 ## Project Overview
@@ -87,7 +87,7 @@ The payload is normalized to a maximum of six characters. Supported display char
 | `README.md` | Public US English reviewer guide for the repository |
 | `RELEASE_NOTES.md` | Current release notes for the latest portfolio snapshot |
 | `assets/` | Self-hosted images, SVG banners and GIF motion assets used by the README and profile |
-| `scripts/render_soc_ethernet_flow.py` | Repeatable renderer for the line-free animated flow GIF |
+| `scripts/render_soc_ethernet_flow.py` | Pillow renderer for the staged command-path GIF |
 | `DoAn/pc_hex_tcp_pink_gui.py` | Python/Tkinter PC client for sending payloads to the board |
 | `DoAn/s1.cpp` | Shell wrapper content that writes the board-side TCP server script |
 | `DoAn/s2.cpp` | Shell wrapper content that writes the board-side start script |
@@ -103,7 +103,7 @@ The payload is normalized to a maximum of six characters. Supported display char
 ## Review the Design
 
 1. Read the [project overview](#project-overview) and [project snapshot](#project-snapshot) for the architecture and scope.
-2. Inspect `assets/soc-ethernet-flow.gif` and the evidence photos under `assets/` for visible board/client proof.
+2. Follow the highlighted stage in the command-path animation, then compare the screenshots with the physical board demonstration.
 3. Open `DoAn/pc_hex_tcp_pink_gui.py` to review the PC client, timeout behavior and request/response handling.
 4. Open `DoAn/s1.cpp` to review the server logic, payload normalization and PIO address writes.
 5. Open `DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd` to verify that the Platform Designer PIO exports reach `HEX0` through `HEX5`.
@@ -164,6 +164,8 @@ The service was built for a trusted LAN and writes the PIO registers directly wi
 - [Original course report](17_TH_HTN_22DTV_CLC.pdf)
 - [English presentation](17_TH_HTN_22DTV_CLC_presentation.pdf)
 - [Latest source archive and release notes](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest)
+
+To regenerate the command-path animation from the repository root, install Pillow with `python -m pip install Pillow`, then run `python scripts/render_soc_ethernet_flow.py`.
 
 ## Contact and Professional Links
 
