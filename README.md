@@ -1,209 +1,65 @@
-# SoC Ethernet Controller on Intel DE10-Standard
+# Cyclone V Ethernet display controller
 
-<p align="center">
-  <a href="https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest"><img src="https://img.shields.io/github/v/release/lhlizdabezt/DoAnHeThongNhung?style=for-the-badge&logo=github&label=Release" alt="Latest release for DoAnHeThongNhung" /></a>
-  <a href="https://github.com/lhlizdabezt/DoAnHeThongNhung/tags"><img src="https://img.shields.io/github/v/tag/lhlizdabezt/DoAnHeThongNhung?style=for-the-badge&logo=git&label=Tag" alt="Latest tag for DoAnHeThongNhung" /></a>
-  <img src="https://img.shields.io/badge/Language-US%20English-2563eb?style=for-the-badge" alt="US English README" />
-</p>
+Our five-person team used a DE10-Standard board to display six characters sent from a PC or Android device. A Python server on the Cyclone V hard processor system (HPS) converts the text to active-low segment patterns. It writes those patterns through the lightweight HPS-to-FPGA bridge to six parallel I/O (PIO) registers. The FPGA drives the displays.
 
-<p align="center">
-  <img src="assets/soc-ethernet-hero.svg" alt="SoC Ethernet Controller built on the DE10-Standard" width="100%" />
-</p>
+![A command passes from the client to HPS Linux, then through the bridge to the displays](assets/soc-ethernet-flow.gif)
 
-<p align="center">
-  <img src="assets/soc-ethernet-flow.gif" alt="The active card changes color as a payload goes from the PC or Android client through TCP, HPS Linux, and the FPGA bridge to six seven-segment displays" width="100%" />
-</p>
+[Course report](17_TH_HTN_22DTV_CLC.pdf) | [English presentation](17_TH_HTN_22DTV_CLC_presentation.pdf) | [Editable slides](SoC_Ethernet_Integration_Blueprint.pptx) | [Software release](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest)
 
-## Project Overview
+[Worked command and offline tests](PROTOCOL.md)
 
-`DoAnHeThongNhung` is an embedded systems course project for the Intel DE10-Standard Cyclone V SoC board. The system accepts short text payloads from a PC or Android client over TCP/Ethernet, runs a lightweight server on the HPS Linux side, writes validated data through memory-mapped PIO registers, and displays the result on FPGA-driven seven-segment displays `HEX0` through `HEX5`.
+## Trace a command
 
-The five-person team built and demonstrated the system on a local network. The repository includes the VHDL and Linux-side source, board photographs, PC and Android client evidence, the original course report, and an English presentation.
+Send `abc123` to TCP port `5000`. The server returns `OK:ABC123` followed by a newline. From left to right, the display bank runs from `HEX5` to `HEX0`. The code writes the registers in ascending address order, so the first write sets the rightmost display.
 
-## Project Snapshot
+| Display | Character | Active-low value, decimal | Register address |
+|---|---|---:|---|
+| HEX5 | A | 8 | `0xFF200090` |
+| HEX4 | B | 3 | `0xFF200080` |
+| HEX3 | C | 70 | `0xFF200070` |
+| HEX2 | 1 | 121 | `0xFF200060` |
+| HEX1 | 2 | 36 | `0xFF200050` |
+| HEX0 | 3 | 48 | `0xFF200040` |
 
-| Field | Details |
-|---|---|
-| Repository | [github.com/lhlizdabezt/DoAnHeThongNhung](https://github.com/lhlizdabezt/DoAnHeThongNhung) |
-| Project title | SoC Ethernet Controller on Intel DE10-Standard |
-| Portfolio track | Embedded systems, FPGA/SoC, TCP/IP, network communications, Linux board control |
-| Hardware platform | Terasic Intel DE10-Standard with Cyclone V SoC |
-| Operating context | HPS Linux on the DE10-Standard board |
-| FPGA output | Six seven-segment displays, `HEX0` through `HEX5` |
-| TCP service | LAN server listening on port `5000` |
-| Client tools | Python/Tkinter PC GUI and Android TCP client evidence |
-| Hardware design | Quartus Prime, Platform Designer/Qsys, VHDL top level, PIO exports |
-| Software path | Python socket client, board-side TCP server, `devmem` writes to PIO registers |
-| Release page | [Latest release](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest) |
-| Version history | [Tags](https://github.com/lhlizdabezt/DoAnHeThongNhung/tags) |
-| Owner profile | [Luong Hai Long](https://github.com/lhlizdabezt) |
+The [server](DoAn/s1.cpp) converts letters to uppercase, strips surrounding whitespace and pads short commands on the right. It accepts digits, `A` through `F`, `H`, `L`, `O`, `P`, `U`, `Y`, hyphens, underscores and spaces. Other characters occupy a blank position. Each display uses seven segments, so some letters resemble lowercase glyphs and `O` looks like zero.
 
-## Implementation Evidence
+## Run the offline checks
 
-| Subsystem | Repository evidence | What to check |
-|---|---|---|
-| FPGA/SoC integration | `DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd`, Quartus/Qsys files and Platform Designer screenshots | Shows that the HPS, FPGA fabric and exported PIO signals are tied together in a real board project |
-| Linux-side board control | `DoAn/s1.cpp`, `DoAn/s2.cpp`, `DoAn/s3.cpp` wrappers for the board TCP server flow | Shows command deployment to the board-side Linux environment |
-| TCP/IP command path | `DoAn/pc_hex_tcp_pink_gui.py` and Android evidence images | Shows client-to-board communication over LAN on port `5000` |
-| Hardware-visible output | `assets/20260420_155346.jpg`, `assets/Android.jpg`, `assets/Python.png` and seven-segment display photos | Shows that the software path reaches visible FPGA output |
-| Documentation discipline | `17_TH_HTN_22DTV_CLC.pdf`, presentation files, release notes and visual assets | Shows report-backed, release-backed, inspectable engineering evidence |
+Use Python 3.9 or later with Tkinter. Run the command from the repository root.
 
-## System Flow
-
-| Stage | Technical object | Role in the system |
-|---|---|---|
-| 1 | PC client or Android client | Sends a short display payload over TCP in the same LAN |
-| 2 | TCP socket on port `5000` | Provides a simple request/response channel to the board |
-| 3 | HPS Linux process | Receives payloads, normalizes text and prepares PIO writes |
-| 4 | Lightweight HPS-to-FPGA bridge | Provides the memory-mapped access path from HPS software to FPGA fabric |
-| 5 | PIO registers | Hold active-low seven-segment codes for each display |
-| 6 | `HEX5` through `HEX0` | Shows the normalized six-character payload on the physical board |
-
-Short form for reviewers:
-
-```text
-PC or Android client -> TCP port 5000 -> HPS Linux -> Lightweight HPS-to-FPGA bridge -> PIO registers -> HEX5..HEX0
+```sh
+python scripts/test_display.py
 ```
 
-## Address Map Used by the Server
+The [test suite](scripts/test_display.py) exchanges messages over local socket pairs and substitutes a mock for `devmem`. It checks the reply format, glyph conversion, padding, write order, failed writes and client error handling. It also compares the six addresses with the [Platform Designer offsets](DoAn/de10_hex_text_ssh_project/hw/quartus/soc_system.qsys) and checks the [VHDL output assignments](DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd).
 
-The board-side server writes one active-low seven-segment code per PIO register.
+## Run the board demonstration
 
-| PIO register | Address | Physical display |
-|---|---:|---|
-| `pio_hex0` | `0xFF200040` | `HEX0` |
-| `pio_hex1` | `0xFF200050` | `HEX1` |
-| `pio_hex2` | `0xFF200060` | `HEX2` |
-| `pio_hex3` | `0xFF200070` | `HEX3` |
-| `pio_hex4` | `0xFF200080` | `HEX4` |
-| `pio_hex5` | `0xFF200090` | `HEX5` |
+1. Use a trusted, isolated lab network. Load the matching FPGA design, boot HPS Linux and confirm the address map in the [board guide](DoAn/de10_hex_text_ssh_project/README.md). Direct register writes require the correct bitstream and access to `devmem`.
+2. Copy the three shell wrappers to the board. From that folder, run `sh s1.cpp`, `sh s2.cpp` and `sh s3.cpp` in order. The first two write scripts in `/tmp`. The third starts the server using the board's `python` command.
+3. On the PC, run `python DoAn/pc_hex_tcp_pink_gui.py` from the repository root. Enter the board address and port `5000`.
+4. Send `abc123`. Compare the reply and the physical displays with the table above. Press **CLEAR** to send six spaces. **Test Connection** writes `HELLO-` to the board.
 
-The payload is normalized to a maximum of six characters. Supported display characters include digits, selected uppercase letters, hyphen, underscore and blank space.
-
-## Repository Structure
-
-| Path | Purpose |
-|---|---|
-| `README.md` | Public US English reviewer guide for the repository |
-| `RELEASE_NOTES.md` | Current release notes for the latest portfolio snapshot |
-| `assets/` | Self-hosted images, SVG banners and GIF motion assets used by the README and profile |
-| `scripts/render_soc_ethernet_flow.py` | Pillow renderer for the staged command-path GIF |
-| `DoAn/pc_hex_tcp_pink_gui.py` | Python/Tkinter PC client for sending payloads to the board |
-| `DoAn/s1.cpp` | Shell wrapper content that writes the board-side TCP server script |
-| `DoAn/s2.cpp` | Shell wrapper content that writes the board-side start script |
-| `DoAn/s3.cpp` | Shell command wrapper for starting the board-side service |
-| `DoAn/de10_hex_text_ssh_project/` | DE10-Standard hardware/software project tree with Quartus, Qsys, VHDL, HPS Linux and SD card material |
-| `DoAn/de10_hex_text_ssh_project/README.md` | Board-side hardware and HPS Linux reviewer guide for the nested Quartus/Qsys project |
-| `DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd` | VHDL top level wiring PIO exports to LEDs and seven-segment displays |
-| `REPORT_REVIEW_GUIDE.md` | US English companion guide for reviewing the original course report evidence |
-| `17_TH_HTN_22DTV_CLC.pdf` | Original Vietnamese technical report artifact preserved as coursework evidence |
-| `17_TH_HTN_22DTV_CLC_presentation.pdf` | Regenerated US English presentation artifact for seminar or defense review |
-| `SoC_Ethernet_Integration_Blueprint.pptx` | PowerPoint blueprint artifact for the system presentation |
-
-## Review the Design
-
-1. Read the [project overview](#project-overview) and [project snapshot](#project-snapshot) for the architecture and scope.
-2. Follow the highlighted stage in the command-path animation, then compare the screenshots with the physical board demonstration.
-3. Open `DoAn/pc_hex_tcp_pink_gui.py` to review the PC client, timeout behavior and request/response handling.
-4. Open `DoAn/s1.cpp` to review the server logic, payload normalization and PIO address writes.
-5. Open `DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd` to verify that the Platform Designer PIO exports reach `HEX0` through `HEX5`.
-6. Open `DoAn/de10_hex_text_ssh_project/README.md` for the nested board-project guide, address map, Quartus/Qsys review path and safety notes.
-7. Open `REPORT_REVIEW_GUIDE.md` for a concise US English companion to the original course report artifact.
-8. Review the release page and tags to confirm the repository has stable public snapshots.
-9. Use the FAQ and boundaries below to separate proven prototype behavior from production features not claimed here.
-
-## Run the PC Client
-
-The PC client is intended for a LAN where the DE10-Standard board is already booted, connected by Ethernet and running the board-side TCP server.
-
-```powershell
-cd DoAn
-python .\pc_hex_tcp_pink_gui.py
-```
-
-Recommended review steps:
-
-1. Confirm the board IP address from the HPS Linux terminal.
-2. Start the server on the DE10-Standard board.
-3. In the PC GUI, set the board IP and port `5000`.
-4. Send a short value such as `ABC123`, `HELLO-` or `P-0001`.
-5. Confirm that the server replies with `OK:<payload>` and that `HEX5..HEX0` shows the normalized payload.
-
-## Board-Side Service Notes
-
-The repository stores the board-side command wrappers under `DoAn/` because the original workflow writes the runnable scripts into `/tmp` on the HPS Linux environment.
-
-| File | Role |
-|---|---|
-| `DoAn/s1.cpp` | Writes `/tmp/board_tcp_hex_server.py` on the board |
-| `DoAn/s2.cpp` | Writes `/tmp/start_board_tcp_hex_server.sh` on the board |
-| `DoAn/s3.cpp` | Starts the board-side server |
-| `DoAn/de10_hex_text_ssh_project/README.md` | Explains the nested Quartus, Platform Designer, HPS Linux and direct `devmem` review path |
-
-The server listens on `0.0.0.0:5000`, decodes incoming UTF-8 payloads, normalizes unsupported characters to blanks, limits output to six characters, writes six PIO registers with `devmem`, and returns either `OK:<payload>` or `ERR:<reason>`.
-
-## Hardware and Client Evidence
+## Board and client photographs
 
 | DE10-Standard board | PC client |
 | --- | --- |
 | ![DE10-Standard board and seven-segment display](assets/20260420_155346.jpg) | ![Tkinter client for sending text to HPS Linux](assets/Python.png) |
-| Physical board during the project demonstration. | The GUI accepts the target IP address, TCP port, and display text. |
+| The board displays the command on six seven-segment digits. | The GUI accepts the target IP address, TCP port, and display text. |
 
 | Android client | FPGA peripheral configuration |
 | --- | --- |
 | ![Android client sending a text payload to the DE10-Standard](assets/Android.jpg) | ![Quartus Platform Designer view of the FPGA peripheral interfaces](assets/platform_designer.png) |
-| A second client uses the same board-side TCP service. | The PIO connections define the register path from the HPS to the FPGA fabric. |
+| The Android client uses the same TCP service as the PC. | The PIO connections define the register path from the HPS to the FPGA fabric. |
 
-## Scope and Boundaries
+## Frequently asked questions
 
-The service was built for a trusted LAN and writes the PIO registers directly with `devmem` under HPS Linux. The hardware demo checks the normalized text on the six onboard displays. The [board-project guide](DoAn/de10_hex_text_ssh_project/README.md) documents the address map and board bring-up procedure.
+**Why do the wrappers have a C++ extension?** The original lab files store shell commands. [s1.cpp](DoAn/s1.cpp) writes the Python server, [s2.cpp](DoAn/s2.cpp) creates the launcher and [s3.cpp](DoAn/s3.cpp) starts it. Use a shell to run them.
 
-## Reports and Releases
+**What does a successful reply confirm?** All six write commands completed. The server has no hardware readback. Check the display to confirm the result. If a write fails, earlier registers may already have changed.
 
-- [English report review guide](REPORT_REVIEW_GUIDE.md)
-- [Original course report](17_TH_HTN_22DTV_CLC.pdf)
-- [English presentation](17_TH_HTN_22DTV_CLC_presentation.pdf)
-- [Latest source archive and release notes](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest)
+**Can I use this service outside the lab?** It handles one short request per connection on a trusted LAN. A single receive call may return only part of a fragmented command. The prototype has no authentication or transport encryption.
 
-To regenerate the command-path animation from the repository root, install Pillow with `python -m pip install Pillow`, then run `python scripts/render_soc_ethernet_flow.py`.
+The [report guide](REPORT_REVIEW_GUIDE.md) separates the course demonstration from the later software tests. The [animation script](scripts/render_soc_ethernet_flow.py) uses Pillow to regenerate the command sequence.
 
-## Contact and Professional Links
-
-| Channel | Link |
-|---|---|
-| GitHub | [github.com/lhlizdabezt](https://github.com/lhlizdabezt) |
-| LinkedIn | [linkedin.com/in/lhlizdabezt](https://www.linkedin.com/in/lhlizdabezt) |
-| Resume | [Profile README resume link](https://github.com/lhlizdabezt/lhlizdabezt/blob/main/resume/Luong_Hai_Long_CV.pdf) |
-| Work email | [luonghailong.work@gmail.com](mailto:luonghailong.work@gmail.com) |
-| Student email | [22207056@student.hcmus.edu.vn](mailto:22207056@student.hcmus.edu.vn) |
-| Phone | [+84 988 114 708](tel:+84988114708) |
-| Facebook | [facebook.com/wageseadrake](https://www.facebook.com/wageseadrake) |
-| Instagram | [instagram.com/lhlizdabezt](https://www.instagram.com/lhlizdabezt) |
-| YouTube | [youtube.com/@lhlizdabezt](https://www.youtube.com/@lhlizdabezt) |
-| TikTok | [tiktok.com/@wageseadrake](https://www.tiktok.com/@wageseadrake) |
-
-## FAQ
-
-### Where can I see the six PIO connections?
-
-Review [the VHDL top level](DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd) and the [Platform Designer screenshot](assets/platform_designer.png).
-
-### Why use TCP instead of a direct serial-only workflow?
-
-TCP/Ethernet proves that the board can receive commands from multiple client types on the same network. The Android evidence is useful because it shows that the board-side service is not limited to one PC GUI.
-
-### Why write to PIO registers with `devmem`?
-
-For this prototype, `devmem` provides a direct and inspectable way to demonstrate memory-mapped HPS-to-FPGA writes without adding a custom kernel driver.
-
-### What is the most important file for engineering review?
-
-Start with `DoAn/s1.cpp` for the board-side command path, `DoAn/pc_hex_tcp_pink_gui.py` for the PC client, and `DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd` for the hardware wiring to `HEX0..HEX5`.
-
-### What should a reviewer check on the board?
-
-Confirm the HPS Linux IP address, confirm the TCP server is listening on port `5000`, send a six-character payload, read the `OK` or `ERR` response, and compare the physical seven-segment display with the normalized payload.
-
-### Why are there report and presentation files?
-
-They preserve the original coursework evidence and make the repository easier to audit in seminar, faculty and portfolio contexts. The original report PDF is preserved as submitted evidence, while `REPORT_REVIEW_GUIDE.md` and the regenerated presentation PDF provide the US English reviewer path.
+[Luong Hai Long](https://github.com/lhlizdabezt) | [LinkedIn](https://www.linkedin.com/in/lhlizdabezt) | [Email](mailto:luonghailong.work@gmail.com)

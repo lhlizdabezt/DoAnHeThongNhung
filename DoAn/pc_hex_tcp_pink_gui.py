@@ -1,3 +1,4 @@
+import queue
 import socket
 import threading
 import tkinter as tk
@@ -9,6 +10,23 @@ ACCENT = "#ff5fa2"
 ACCENT_2 = "#ff85b8"
 TEXT = "#5a2145"
 WHITE = "#ffffff"
+
+
+def tcp_send(ip, port, text):
+    """Return a complete board acknowledgment or raise on failure."""
+    with socket.create_connection((ip, port), timeout=5) as conn:
+        conn.sendall((text + "\n").encode("utf-8"))
+        with conn.makefile("rb") as reader:
+            response = reader.readline(1024)
+    if not response.endswith(b"\n"):
+        raise ConnectionError("The board did not return a complete reply.")
+    reply = response.rstrip(b"\r\n").decode("utf-8")
+    if reply.startswith("ERR:"):
+        raise OSError(reply[4:])
+    if not reply.startswith("OK:") or len(reply[3:]) != 6:
+        raise ValueError("Unexpected board acknowledgment.")
+    return reply
+
 
 class App(tk.Tk):
     def __init__(self):
@@ -23,6 +41,7 @@ class App(tk.Tk):
         self.text_to_send = tk.StringVar(value="HELLO-")
         self.status_text = tk.StringVar(value="Ready")
 
+        self.pending = False
         self.build_style()
         self.build_ui()
 
@@ -161,31 +180,44 @@ class App(tk.Tk):
     def set_status(self, msg):
         self.status_text.set(msg)
 
-    def tcp_send(self, text):
-        ip = self.ip.get().strip()
-        port = int(self.port.get().strip())
-
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.settimeout(5)
-        s.connect((ip, port))
-        s.sendall((text + "\n").encode("utf-8"))
-        data = s.recv(1024).decode("utf-8", errors="replace")
-        s.close()
-        return data
-
     def send_raw(self, text):
+        if self.pending:
+            return
+        try:
+            ip = self.ip.get().strip()
+            port = int(self.port.get())
+            if not ip or not 1 <= port <= 65535:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror("Invalid address", "Enter a board address and a port from 1 to 65535.")
+            return
+
+        # Only the main thread reads or updates Tk widgets.
+        result = queue.SimpleQueue()
+
         def worker():
             try:
-                self.set_status("Sending...")
-                self.append("> " + text)
-                reply = self.tcp_send(text)
-                self.append("< " + reply.strip())
-                self.set_status("Success")
-            except Exception as e:
-                self.append("ERROR: " + str(e))
-                self.set_status("Connection error")
-                messagebox.showerror("TCP Error", str(e))
+                result.put((True, tcp_send(ip, port, text)))
+            except Exception as exc:
+                result.put((False, str(exc)))
+
+        def poll():
+            try:
+                ok, message = result.get_nowait()
+            except queue.Empty:
+                self.after(50, poll)
+                return
+            self.pending = False
+            self.append(("< " if ok else "ERROR: ") + message)
+            self.set_status("Board acknowledged" if ok else "Request failed")
+            if not ok:
+                messagebox.showerror("TCP Error", message)
+
+        self.pending = True
+        self.set_status("Sending...")
+        self.append("> " + text)
         threading.Thread(target=worker, daemon=True).start()
+        self.after(50, poll)
 
     def send_text(self):
         text = self.text_to_send.get()[:6]

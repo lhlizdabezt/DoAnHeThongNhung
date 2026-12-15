@@ -13,21 +13,20 @@ A3 = "0xFF200070"
 A4 = "0xFF200080"
 A5 = "0xFF200090"
 
-ALLOWED = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-_ "
+SEGMENTS = {
+    '0': 64, '1': 121, '2': 36, '3': 48, '4': 25, '5': 18, '6': 2,
+    '7': 120, '8': 0, '9': 16, 'A': 8, 'B': 3, 'C': 70, 'D': 33,
+    'E': 6, 'F': 14, 'H': 9, 'L': 71, 'O': 64, 'P': 12, 'U': 65,
+    'Y': 17, '-': 63, '_': 119, ' ': 127
+}
 
 def seg(ch):
-    table = {
-        '0':64, '1':121, '2':36, '3':48, '4':25, '5':18, '6':2, '7':120,
-        '8':0,  '9':16,
-        'A':8,  'B':3,  'C':70, 'D':33, 'E':6,  'F':14,
-        'H':9,  'L':71, 'O':64, 'P':12, 'U':65, 'Y':17,
-        '-':63, '_':119, ' ':127
-    }
-    return table.get(ch, 127)
+    return SEGMENTS.get(ch, 127)
 
 def sanitize_text(s):
+    # Only acknowledge characters for which a display pattern exists.
     s = s.strip().upper()
-    s = "".join(ch if ch in ALLOWED else " " for ch in s)
+    s = "".join(ch if ch in SEGMENTS else " " for ch in s)
     return s[:6].ljust(6)
 
 def write_hex(text):
@@ -60,18 +59,15 @@ def handle_client(conn, addr):
         if not data:
             return
 
-        if not isinstance(data, str):
-            data = data.decode("utf-8", "ignore")
-
-        text = sanitize_text(data)
+        text = sanitize_text(data.decode("utf-8", "replace"))
         write_hex(text)
 
         reply = "OK:%s\n" % text
-        conn.sendall(reply)
+        conn.sendall(reply.encode("utf-8"))
         print("[%s:%s] -> %s" % (addr[0], addr[1], text))
     except Exception as e:
         try:
-            conn.sendall("ERR:%s\n" % str(e))
+            conn.sendall(("ERR:%s\n" % str(e)).encode("utf-8"))
         except Exception:
             pass
     finally:

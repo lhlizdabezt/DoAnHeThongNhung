@@ -1,3 +1,9 @@
+# v1.0.11 - Board replies and register checks
+
+The board server now encodes both success and error replies before sending them under Python 3. The PC client reads a complete reply and rejects a failed write, a truncated response or an unexpected message. Unsupported display characters appear as blanks in both the response and the segment map.
+
+Eleven offline tests cover socket handling, simulated register writes, Platform Designer offsets and VHDL assignments. The new software has not been retested on a physical board. The [original course report and presentation](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/tag/v1.0.10) remain available with the earlier demonstration.
+
 # v1.0.10 - Ethernet Command-Path Animation
 
 The command-path animation uses five frames. The active stage changes its background color while the card borders and labels stay in place. The stage captions describe TCP receipt, text normalization, the six PIO writes, and the seven-segment display.

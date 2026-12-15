@@ -2,7 +2,7 @@
 
 This folder contains the board-side hardware and software project for the `DoAnHeThongNhung` SoC Ethernet controller. It starts from a Terasic DE10-Standard reference layout, then exposes six Platform Designer PIO outputs so the HPS Linux side can drive the FPGA seven-segment displays `HEX0` through `HEX5`.
 
-Use this guide when reviewing the actual board project tree behind the public portfolio README.
+See the [worked command example](../../README.md#trace-a-command) for the segment values and register order.
 
 ## Project Scope
 
@@ -97,12 +97,12 @@ Expected review result:
 
 ## TCP Server Review Steps
 
-Use the repository-level flow for the public portfolio demo:
+To reproduce the LAN demonstration, use the shell wrappers in the parent directory.
 
 1. Copy or run the wrapper flow from the repository-level `DoAn/` folder on the HPS Linux board.
-2. Run `s1.cpp` content to create `/tmp/board_tcp_hex_server.py`.
-3. Run `s2.cpp` content to create `/tmp/start_board_tcp_hex_server.sh`.
-4. Run `s3.cpp` content to start the server.
+2. Run `sh s1.cpp` to create `/tmp/board_tcp_hex_server.py`.
+3. Run `sh s2.cpp` to create `/tmp/start_board_tcp_hex_server.sh`.
+4. Run `sh s3.cpp` to start the server.
 5. Confirm the board is listening on TCP port `5000`.
 6. From the PC client, send a payload such as `HELLO-`, `ABC123`, or `P-0001`.
 7. Confirm that the server returns `OK:<payload>` and the physical HEX display updates.
@@ -136,7 +136,3 @@ Use `hw/quartus/soc_system.qsys` for the Platform Designer bridge connections an
 ### Which files prove the public TCP demo?
 
 Use the repository-level `DoAn/s1.cpp`, `DoAn/s2.cpp`, `DoAn/s3.cpp`, and `DoAn/pc_hex_tcp_pink_gui.py` files. They show the generated board-side Python server and the PC client used for LAN testing.
-
-## Review Standard
-
-This guide is intentionally evidence-first. It separates project-specific engineering evidence from preserved reference-board material, names the exact files to inspect, and keeps prototype limits explicit for HR, seminar, faculty and engineering review.
