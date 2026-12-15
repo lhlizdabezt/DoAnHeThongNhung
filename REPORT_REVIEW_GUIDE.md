@@ -14,10 +14,10 @@ The [Vietnamese course report](17_TH_HTN_22DTV_CLC.pdf) and [English slide deck]
 ## Reproducing the check
 
 1. Follow the [board setup instructions](DoAn/de10_hex_text_ssh_project/README.md) on the matching DE10-Standard system.
-2. Send `ABC123` and compare the six display codes with the [worked example](README.md#trace-a-command).
+2. Send `ABC123` followed by a line feed and compare the six display codes with the [worked example](README.md#trace-a-command).
 3. Send a shorter string such as `AB`. The first two characters should appear on `HEX5` and `HEX4`. The remaining displays should be blank.
 4. Clear all six positions and compare the PC and Android behavior using the same payload.
 
 ## Later verification
 
-The course photographs predate the Python 3 acknowledgment fix. The [offline tests](scripts/test_display.py) exercise software behavior with simulated register writes. They check the register addresses and VHDL signal names against the project files. Physical timing, network latency and the revised code on a live board remain unmeasured.
+The course photographs predate the Python 3 acknowledgment and line assembly fixes. The [offline tests](scripts/test_display.py) exercise software behavior with simulated register writes. They check the register addresses and VHDL signal names against the project files. Physical timing, network latency and the revised code on a live board remain unmeasured.

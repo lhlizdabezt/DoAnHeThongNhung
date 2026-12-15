@@ -1,3 +1,9 @@
+# v1.0.12 - Complete TCP commands
+
+The board service now assembles the complete newline-terminated command before decoding UTF-8 and writing the six registers. The offline tests cover all six splits of a seven-byte command, a split UTF-8 character, and incomplete or oversized input.
+
+Run `python scripts/test_display.py` inside the protocol download with Python 3.9 or later and Tkinter. The 18 tests substitute simulated writes for physical memory access. The revised code has not been retested on the board.
+
 # v1.0.11 - Board replies and register checks
 
 The board server now encodes both success and error replies before sending them under Python 3. The PC client reads a complete reply and rejects a failed write, a truncated response or an unexpected message. Unsupported display characters appear as blanks in both the response and the segment map.

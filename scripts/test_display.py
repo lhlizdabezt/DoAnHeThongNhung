@@ -38,6 +38,53 @@ class DisplayTests(unittest.TestCase):
             reply = peer.recv(1024)
         return reply, [item.args[0] for item in call.call_args_list]
 
+    def test_split_request(self):
+        # Force separate reads independent of the host TCP stack's buffering.
+        payload = b"abc123\n"
+        for split in range(1, len(payload)):
+            with self.subTest(split=split):
+                conn = Mock()
+                conn.recv.side_effect = [payload[:split], payload[split:]]
+                with patch.object(server, "write_hex") as write:
+                    server.handle_client(conn, ("test", 0))
+                write.assert_called_once_with("ABC123")
+                conn.sendall.assert_called_once_with(b"OK:ABC123\n")
+                conn.close.assert_called_once()
+
+    def test_split_utf8_character(self):
+        conn = Mock()
+        conn.recv.side_effect = [b"A\xc3", b"\xa9B", b"\n"]
+        self.assertEqual(server.sanitize_text(server.read_command(conn)), "A B   ")
+
+    def test_one_command_per_connection(self):
+        reply, writes = self.exchange(b"AB\r\nCD\n")
+        self.assertEqual(reply, b"OK:AB    \n")
+        self.assertEqual(len(writes), 6)
+
+    def test_incomplete_request_does_not_write(self):
+        self.assertEqual(self.exchange(b"AB"), (b"ERR:incomplete command\n", []))
+
+    def test_frame_limit_includes_lf(self):
+        self.assertEqual(self.exchange(b"F" * 1023 + b"\n")[0], b"OK:FFFFFF\n")
+        reply, writes = self.exchange(b"F" * 1024)
+        self.assertIn(b"ERR:command exceeds", reply)
+        self.assertEqual(writes, [])
+
+    def test_invalid_utf8_does_not_write(self):
+        reply, writes = self.exchange(b"A\xff\n")
+        self.assertTrue(reply.startswith(b"ERR:"))
+        self.assertEqual(writes, [])
+
+    def test_idle_connection_does_not_write(self):
+        conn = Mock()
+        conn.recv.side_effect = [b"AB", socket.timeout("timed out")]
+        with patch.object(server, "write_hex") as write:
+            server.handle_client(conn, ("test", 0))
+        conn.settimeout.assert_called_once_with(server.IDLE_SECONDS)
+        write.assert_not_called()
+        conn.sendall.assert_called_once_with(b"ERR:timed out\n")
+        conn.close.assert_called_once()
+
     def test_reverse_order_and_bit_patterns(self):
         reply, writes = self.exchange(b"abc123\n")
         self.assertEqual(reply, b"OK:ABC123\n")

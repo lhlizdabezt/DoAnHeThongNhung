@@ -53,13 +53,32 @@ def write_hex(text):
         if p.returncode != 0:
             raise Exception("devmem fail: " + " ".join(cmd))
 
+MAX_FRAME = 1024  # Includes the line feed.
+IDLE_SECONDS = 3
+
+def read_command(conn):
+    """Assemble one line even when TCP splits a command or UTF-8 character."""
+    conn.settimeout(IDLE_SECONDS)
+    frame = b""
+    while len(frame) < MAX_FRAME:
+        chunk = conn.recv(MAX_FRAME - len(frame))
+        if not chunk:
+            if frame:
+                raise ValueError("incomplete command")
+            return None
+        first, newline, _ = chunk.partition(b"\n")
+        frame += first
+        if newline:
+            return frame.decode("utf-8")
+    raise ValueError("command exceeds 1024 bytes including LF")
+
 def handle_client(conn, addr):
     try:
-        data = conn.recv(1024)
-        if not data:
+        data = read_command(conn)
+        if data is None:
             return
 
-        text = sanitize_text(data.decode("utf-8", "replace"))
+        text = sanitize_text(data)
         write_hex(text)
 
         reply = "OK:%s\n" % text

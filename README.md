@@ -10,7 +10,7 @@ Our five-person team used a DE10-Standard board to display six characters sent f
 
 ## Trace a command
 
-Send `abc123` to TCP port `5000`. The server returns `OK:ABC123` followed by a newline. From left to right, the display bank runs from `HEX5` to `HEX0`. The code writes the registers in ascending address order, so the first write sets the rightmost display.
+Send `abc123` followed by a line feed to TCP port `5000`. The server returns `OK:ABC123` followed by a newline. From left to right, the display bank runs from `HEX5` to `HEX0`. The code writes the registers in ascending address order, so the first write sets the rightmost display.
 
 | Display | Character | Active-low value, decimal | Register address |
 |---|---|---:|---|
@@ -23,6 +23,12 @@ Send `abc123` to TCP port `5000`. The server returns `OK:ABC123` followed by a n
 
 The [server](DoAn/s1.cpp) converts letters to uppercase, strips surrounding whitespace and pads short commands on the right. It accepts digits, `A` through `F`, `H`, `L`, `O`, `P`, `U`, `Y`, hyphens, underscores and spaces. Other characters occupy a blank position. Each display uses seven segments, so some letters resemble lowercase glyphs and `O` looks like zero.
 
+## Message framing
+
+The course protocol uses one UTF-8 line per TCP connection. End each command with a line feed (`\n`). The server joins partial reads before decoding the text. For example, if the network delivers `ab`, `c12`, and `3\n` separately, the board still receives one six-character update. Each connection processes only its first line.
+
+A blank line clears all six displays. Closing the connection before the line feed leaves the registers unchanged. The server also rejects malformed UTF-8 and frames exceeding 1,024 bytes including the line feed. A three-second idle timeout applies between reads. If the Android client waits for a reply, check its line-ending setting.
+
 ## Run the offline checks
 
 Use Python 3.9 or later with Tkinter. Run the command from the repository root.
@@ -31,7 +37,7 @@ Use Python 3.9 or later with Tkinter. Run the command from the repository root.
 python scripts/test_display.py
 ```
 
-The [test suite](scripts/test_display.py) exchanges messages over local socket pairs and substitutes a mock for `devmem`. It checks the reply format, glyph conversion, padding, write order, failed writes and client error handling. It also compares the six addresses with the [Platform Designer offsets](DoAn/de10_hex_text_ssh_project/hw/quartus/soc_system.qsys) and checks the [VHDL output assignments](DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd).
+The [test suite](scripts/test_display.py) exchanges messages over local socket pairs and substitutes a mock for `devmem`. The 18 tests cover split requests, UTF-8 decoding, timeouts, length limits, reply format, glyph conversion, padding, write order, and error handling. It also compares the six addresses with the [Platform Designer offsets](DoAn/de10_hex_text_ssh_project/hw/quartus/soc_system.qsys) and checks the [VHDL output assignments](DoAn/de10_hex_text_ssh_project/hw/hdl/project.vhd).
 
 ## Run the board demonstration
 
@@ -58,7 +64,7 @@ The [test suite](scripts/test_display.py) exchanges messages over local socket p
 
 **What does a successful reply confirm?** All six write commands completed. The server has no hardware readback. Check the display to confirm the result. If a write fails, earlier registers may already have changed.
 
-**Can I use this service outside the lab?** It handles one short request per connection on a trusted LAN. A single receive call may return only part of a fragmented command. The prototype has no authentication or transport encryption.
+**Can I use this service outside the lab?** It handles one short request per connection on a trusted LAN. The prototype has no authentication or transport encryption.
 
 The [report guide](REPORT_REVIEW_GUIDE.md) separates the course demonstration from the later software tests. The [animation script](scripts/render_soc_ethernet_flow.py) uses Pillow to regenerate the command sequence.
 
