@@ -1,64 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
-  <title id="title">Line-free SoC Ethernet portfolio banner</title>
-  <desc id="desc">ASCII-safe English SVG banner for the DE10-Standard Cyclone V SoC Ethernet project.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="54%" stop-color="#0f766e"/>
-      <stop offset="100%" stop-color="#2563eb"/>
-    </linearGradient>
-    <style>
-      .title { font: 850 48px Segoe UI, Arial, sans-serif; fill: #ffffff; letter-spacing: 0; }
-      .subtitle { font: 650 21px Segoe UI, Arial, sans-serif; fill: #dbeafe; letter-spacing: 0; }
-      .label { font: 800 18px Segoe UI, Arial, sans-serif; fill: #0f172a; letter-spacing: 0; }
-      .detail { font: 650 14px Segoe UI, Arial, sans-serif; fill: #334155; letter-spacing: 0; }
-      .mono { font: 700 17px Consolas, monospace; fill: #f8fafc; letter-spacing: 0; }
-      .caption { font: 700 15px Segoe UI, Arial, sans-serif; fill: #e2e8f0; letter-spacing: 0; }
-      .panel { fill: rgba(15,23,42,.58); stroke: rgba(255,255,255,.22); stroke-width: 1.4; }
-      .chip { animation: chipPulse 4.2s ease-in-out infinite; transform-origin: center; }
-      .soft { animation: softPulse 5.8s ease-in-out infinite; transform-origin: center; }
-      @keyframes chipPulse { 0%, 100% { opacity: .78; transform: scale(.99); } 50% { opacity: 1; transform: scale(1.02); } }
-      @keyframes softPulse { 0%, 100% { opacity: .74; } 50% { opacity: 1; } }
-    </style>
-  </defs>
-  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
-  <rect x="36" y="32" width="1128" height="296" rx="24" class="panel"/>
-  <text x="72" y="76" class="title">DE10-Standard SoC Ethernet</text>
-  <text x="74" y="114" class="subtitle">PC and Android TCP clients to HPS Linux, FPGA bridge and HEX display.</text>
-  <rect x="72" y="142" width="642" height="42" rx="16" fill="rgba(15,23,42,.64)"/>
-  <text x="96" y="169" class="mono">TCP:5000 | Cyclone V | HPS Linux | PIO | HEX0..HEX5</text>
-  <g>
-    <g class="chip">
-      <rect x="80" y="226" width="180" height="64" rx="18" fill="#e0f2fe"/>
-      <text x="170" y="253" text-anchor="middle" class="label">PC Client</text>
-      <text x="170" y="275" text-anchor="middle" class="detail">Python GUI</text>
-    </g>
-    <g class="chip" style="animation-delay:.2s">
-      <rect x="286" y="226" width="180" height="64" rx="18" fill="#dcfce7"/>
-      <text x="376" y="253" text-anchor="middle" class="label">TCP Service</text>
-      <text x="376" y="275" text-anchor="middle" class="detail">LAN port 5000</text>
-    </g>
-    <g class="chip" style="animation-delay:.4s">
-      <rect x="492" y="226" width="180" height="64" rx="18" fill="#fef9c3"/>
-      <text x="582" y="253" text-anchor="middle" class="label">HPS Linux</text>
-      <text x="582" y="275" text-anchor="middle" class="detail">Payload server</text>
-    </g>
-    <g class="chip" style="animation-delay:.6s">
-      <rect x="698" y="226" width="180" height="64" rx="18" fill="#fee2e2"/>
-      <text x="788" y="253" text-anchor="middle" class="label">FPGA Bridge</text>
-      <text x="788" y="275" text-anchor="middle" class="detail">PIO writes</text>
-    </g>
-    <g class="chip" style="animation-delay:.8s">
-      <rect x="904" y="226" width="180" height="64" rx="18" fill="#dbeafe"/>
-      <text x="994" y="253" text-anchor="middle" class="label">HEX Display</text>
-      <text x="994" y="275" text-anchor="middle" class="detail">Six characters</text>
-    </g>
-  </g>
-  <g class="soft">
-    <rect x="820" y="74" width="268" height="116" rx="22" fill="rgba(248,250,252,.92)"/>
-    <text x="954" y="112" text-anchor="middle" class="label">Portfolio Evidence</text>
-    <text x="954" y="142" text-anchor="middle" class="detail">Release-backed README</text>
-    <text x="954" y="166" text-anchor="middle" class="detail">Line-free visual assets</text>
-  </g>
-  <text x="600" y="316" text-anchor="middle" class="caption">ASCII-safe SVG text. No connector lines. No dotted motion. No text behind decorative paths.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 375" width="1100" height="375" role="img" aria-labelledby="title desc">
+  <title id="title">Display codes for ABC123</title>
+  <desc id="desc">The first write sends code 48 to HEX0 at address 0xFF200040. The last sends 8 to HEX5 at 0xFF200090.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #f6f7f4; }
+    .number { font-family: Consolas, monospace; font-weight: bold; }
+    .key { fill: #a1dfcc; font-weight: bold; }
+  </style>
+  <rect width="1100" height="375" rx="16" fill="#0e2436"/>
+  <text x="36" y="39" font-size="17" text-anchor="start" class="key">DE10-STANDARD   /   DISPLAY REGISTER MAP</text>
+  <text x="35" y="83" font-size="33" text-anchor="start" font-weight="bold">Sending abc123 to the Cyclone V</text>
+  <rect x="34" y="112" width="157" height="162" rx="10" fill="#18394b"/>
+  <text x="112" y="144" font-size="20" text-anchor="middle" class="key">HEX5</text>
+  <text x="112" y="202" font-size="54" text-anchor="middle" class="number">A</text>
+  <text x="112" y="232" font-size="17" text-anchor="middle">Code 8</text>
+  <text x="112" y="256" font-size="17" text-anchor="middle" class="number">0xFF200090</text>
+  <rect x="208" y="112" width="157" height="162" rx="10" fill="#18394b"/>
+  <text x="286" y="144" font-size="20" text-anchor="middle" class="key">HEX4</text>
+  <text x="286" y="202" font-size="54" text-anchor="middle" class="number">B</text>
+  <text x="286" y="232" font-size="17" text-anchor="middle">Code 3</text>
+  <text x="286" y="256" font-size="17" text-anchor="middle" class="number">0xFF200080</text>
+  <rect x="382" y="112" width="157" height="162" rx="10" fill="#18394b"/>
+  <text x="460" y="144" font-size="20" text-anchor="middle" class="key">HEX3</text>
+  <text x="460" y="202" font-size="54" text-anchor="middle" class="number">C</text>
+  <text x="460" y="232" font-size="17" text-anchor="middle">Code 70</text>
+  <text x="460" y="256" font-size="17" text-anchor="middle" class="number">0xFF200070</text>
+  <rect x="556" y="112" width="157" height="162" rx="10" fill="#18394b"/>
+  <text x="634" y="144" font-size="20" text-anchor="middle" class="key">HEX2</text>
+  <text x="634" y="202" font-size="54" text-anchor="middle" class="number">1</text>
+  <text x="634" y="232" font-size="17" text-anchor="middle">Code 121</text>
+  <text x="634" y="256" font-size="17" text-anchor="middle" class="number">0xFF200060</text>
+  <rect x="730" y="112" width="157" height="162" rx="10" fill="#18394b"/>
+  <text x="808" y="144" font-size="20" text-anchor="middle" class="key">HEX1</text>
+  <text x="808" y="202" font-size="54" text-anchor="middle" class="number">2</text>
+  <text x="808" y="232" font-size="17" text-anchor="middle">Code 36</text>
+  <text x="808" y="256" font-size="17" text-anchor="middle" class="number">0xFF200050</text>
+  <rect x="904" y="112" width="157" height="162" rx="10" fill="#18394b"/>
+  <text x="982" y="144" font-size="20" text-anchor="middle" class="key">HEX0</text>
+  <text x="982" y="202" font-size="54" text-anchor="middle" class="number">3</text>
+  <text x="982" y="232" font-size="17" text-anchor="middle">Code 48</text>
+  <text x="982" y="256" font-size="17" text-anchor="middle" class="number">0xFF200040</text>
+  <text x="36" y="315" font-size="21" text-anchor="start">The board displays the text from left to right. The first register write sets HEX0 on the right.</text>
+  <text x="36" y="347" font-size="18" text-anchor="start">Codes are active-low decimal values. Register addresses are hexadecimal.</text>
 </svg>

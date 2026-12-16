@@ -1,6 +1,6 @@
 # DE10-Standard display protocol
 
-The protocol package contains the two Python endpoints, shell wrappers, register-map references and offline tests. For the complete hardware design, photographs and reports, see the [tagged project](https://github.com/lhlizdabezt/DoAnHeThongNhung/tree/v1.0.12).
+The protocol package contains the two Python endpoints, shell wrappers, register-map references and offline tests. For the complete hardware design, photographs and reports, see the [tagged project](https://github.com/lhlizdabezt/DoAnHeThongNhung/tree/v1.0.13).
 
 ## Trace a command
 
@@ -35,4 +35,4 @@ The [test suite](scripts/test_display.py) exchanges messages over local socket p
 
 ## Using the board
 
-Follow the [hardware guide](https://github.com/lhlizdabezt/DoAnHeThongNhung/blob/v1.0.12/DoAn/de10_hex_text_ssh_project/README.md) on the matching DE10-Standard board. The tests above use mock register writes. This archive does not contain an FPGA programming file.
+Follow the [hardware guide](https://github.com/lhlizdabezt/DoAnHeThongNhung/blob/v1.0.13/DoAn/de10_hex_text_ssh_project/README.md) on the matching DE10-Standard board. The tests above use mock register writes. This archive does not contain an FPGA programming file.

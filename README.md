@@ -6,11 +6,16 @@ Our five-person team used a DE10-Standard board to display six characters sent f
 
 [Course report](17_TH_HTN_22DTV_CLC.pdf) | [English presentation](17_TH_HTN_22DTV_CLC_presentation.pdf) | [Editable slides](SoC_Ethernet_Integration_Blueprint.pptx) | [Software release](https://github.com/lhlizdabezt/DoAnHeThongNhung/releases/latest)
 
-[Worked command and offline tests](PROTOCOL.md)
+[Worked command and offline tests](PROTOCOL.md) | [TCP message sequence](assets/portfolio-motion.svg)
 
 ## Trace a command
 
 Send `abc123` followed by a line feed to TCP port `5000`. The server returns `OK:ABC123` followed by a newline. From left to right, the display bank runs from `HEX5` to `HEX0`. The code writes the registers in ascending address order, so the first write sets the rightmost display.
+
+![The six characters ABC123 appear from HEX5 to HEX0. The first register write sets HEX0.](assets/soc-ethernet-hero.svg)
+
+<details>
+<summary>Display codes and register addresses as text</summary>
 
 | Display | Character | Active-low value, decimal | Register address |
 |---|---|---:|---|
@@ -20,6 +25,8 @@ Send `abc123` followed by a line feed to TCP port `5000`. The server returns `OK
 | HEX2 | 1 | 121 | `0xFF200060` |
 | HEX1 | 2 | 36 | `0xFF200050` |
 | HEX0 | 3 | 48 | `0xFF200040` |
+
+</details>
 
 The [server](DoAn/s1.cpp) converts letters to uppercase, strips surrounding whitespace and pads short commands on the right. It accepts digits, `A` through `F`, `H`, `L`, `O`, `P`, `U`, `Y`, hyphens, underscores and spaces. Other characters occupy a blank position. Each display uses seven segments, so some letters resemble lowercase glyphs and `O` looks like zero.
 

@@ -1,3 +1,9 @@
+# v1.0.13 - Cyclone V display register map
+
+The worked example traces abc123 from a TCP client to the six display registers. The illustration distinguishes the order of the visible characters from the order of the writes. The first write sets HEX0, the rightmost display.
+
+Run the 18 tests with Python 3.9 or later and Tkinter. They use local socket pairs and mock register writes. No physical board test was performed for this revision.
+
 # v1.0.12 - Complete TCP commands
 
 The board service now assembles the complete newline-terminated command before decoding UTF-8 and writing the six registers. The offline tests cover all six splits of a seven-byte command, a split UTF-8 character, and incomplete or oversized input.
